@@ -1,0 +1,20 @@
+# Scaffold metadata only; S001 must add actual runtime dependencies and entry points.
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kb_mdviewer"
+version = "0.1.0"
+description = "KnowledgeBarn mathematical Markdown viewer"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
