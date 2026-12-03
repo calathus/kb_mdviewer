@@ -2,7 +2,7 @@
 
 A lightweight web-based Markdown viewer with hierarchical project navigation, mathematical expression rendering and dynamic HTML generation for scientific and technical knowledge management.
 
-**Status: S000 starter scaffold; S001 / Stage 1 implementation not started.** This repository is not yet a runnable viewer. Target application version: 0.1.0.
+**Stage 1 is implemented and awaiting human review.** The local development viewer is version 0.1.0. See the [implementation and verification report](docs/reports/S001-stage1-implementation.md).
 
 ## Initial scope
 
@@ -10,27 +10,28 @@ Browse real project directories, select a Markdown file from a nested tree, and 
 
 ## Development setup
 
-Prerequisites: Git and Python 3.10+ (with venv/pip). Linux/WSL and native Windows use matching setup scripts; detailed instructions and troubleshooting are in [INSTALL.md](INSTALL.md).
+Use Git and Python 3.10+ with venv and pip. The following commands provision the pinned Python packages and the browser test runner from their official distributions. See [INSTALL.md](INSTALL.md) for offline setup and configuration.
 
-Linux / WSL, from the repository root:
+### Linux or WSL
 
 ```bash
-bash deploy/init-dev.sh
-source .venv/bin/activate
+bash deploy/init-dev.sh --install --install-browser --allow-downloads --test
+MDVIEWER_DOCUMENT_ROOT="$PWD/tests/fixtures/documents" .venv/bin/kb-mdviewer
 ```
 
-Windows PowerShell, from the repository root:
+### Windows PowerShell
 
 ```powershell
-.\deploy\init-dev.ps1
-.\.venv\Scripts\Activate.ps1
+.\deploy\init-dev.ps1 -Install -InstallBrowser -AllowDownloads -Test
+$env:MDVIEWER_DOCUMENT_ROOT = (Resolve-Path 'tests/fixtures/documents').Path
+.\.venv\Scripts\kb-mdviewer.exe
 ```
 
-The starter scripts create/reuse `.venv`. Dependency installation and application tests are not yet available: S001 must supply pinned `requirements-dev.txt`, source and tests. See INSTALL.md for the explicit `--install` / `-Install` options and network approval rules. No Pandoc, XeLaTeX or `.env` is required for Stage 1. Do not mistake a successful venv bootstrap for a verified viewer.
+Open [the local viewer](http://127.0.0.1:8081/) and select a project, then a Markdown document. Reload to see changes made by the document owner. Use the synthetic fixtures for development and tests.
 
 ## Agent workflow
 
-Open the repository root in VS Code (`code .`). Start a new Codex conversation and ask it to summarize the current project instructions without modifying files. After reviewing its response, authorize S001 using the task in `docs/tasks/`. The agent must follow the specification and report results, then stop for review. Humans approve changes, commits, tags and releases.
+Open Codex at the repository root. Review the Stage 1 report and working tree before authorizing any commit, tag, release, or subsequent stage. [Agent instructions](AGENTS.md)
 
 ## Documentation guide
 
@@ -53,11 +54,11 @@ Open the repository root in VS Code (`code .`). Start a new Codex conversation a
 | [docs/tasks/](docs/tasks/) | Explicitly authorized work assignments |
 | [docs/reports/](docs/reports/) | Implementation reports and template |
 | [docs/releases/](docs/releases/) | Release notes prepared before tagging |
-| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Dependency attribution inventory to complete |
-| `deploy/` | Local initialization scripts; future example proxy configuration |
-| `src/kb_mdviewer/` | Reserved source package; implementation pending |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Dependency attribution and bundled asset licenses |
+| `deploy/` | Local initialization scripts and loopback proxy example |
+| `src/kb_mdviewer/` | Application source, templates and locally served assets |
 | `tests/fixtures/documents/` | Synthetic sample document root, not real user data |
 
 ## Security and license
 
-Stage 1 is local development only. Do not expose private documents remotely before the authentication and deployment gate. See SECURITY.md. Proposed MIT license is supplied in LICENSE; confirm the ownership notice before publishing.
+Stage 1 runs on loopback for local development. Keep private documents local until the authentication and deployment gate. Confirm the MIT ownership notice before publication. [Security policy](SECURITY.md) · [License](LICENSE)

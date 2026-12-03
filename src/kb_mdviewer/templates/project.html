@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ project }}{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="{{ url_for('projects') }}">Projects</a></li>
+      <li aria-current="page">{{ project }}</li>
+    </ol>
+  </nav>
+  <h1>{{ project }}</h1>
+  {% if tree %}
+    <ul class="document-tree">
+      {% for item in tree recursive %}
+        {% if item.children is not none %}
+          <li><span class="folder">{{ item.label }}</span><ul>{{ loop(item.children) }}</ul></li>
+        {% else %}
+          <li><a href="{{ url_for('document', project=project, relative_path=item.path | join('/')) }}">{{ item.label }}</a></li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No Markdown documents found.</p>
+  {% endif %}
+{% endblock %}

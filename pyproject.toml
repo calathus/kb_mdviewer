@@ -1,6 +1,5 @@
-# Scaffold metadata only; S001 must add actual runtime dependencies and entry points.
 [build-system]
-requires = ["setuptools>=77.0.3"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,11 +9,30 @@ description = "KnowledgeBarn mathematical Markdown viewer"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE"]
-dependencies = []
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+dependencies = [
+    "Flask==3.1.3",
+    "markdown-it-py==4.3.0",
+    "mdit-py-plugins==0.7.0",
+]
+
+[project.scripts]
+kb-mdviewer = "kb_mdviewer.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+kb_mdviewer = [
+    "templates/*.html",
+    "static/*.css",
+    "static/*.js",
+    "static/vendor/mathjax/LICENSE",
+    "static/vendor/mathjax/OFL.txt",
+    "static/vendor/mathjax/*.js",
+    "static/vendor/mathjax/ui/*.js",
+    "static/vendor/mathjax/output/chtml/fonts/woff-v2/*.woff",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

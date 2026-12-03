@@ -6,4 +6,6 @@ The archive is a development starter, not an application release. Observed durin
 
 ## Stage 1
 
-All S1-A01–S1-A20 are NOT RUN at initialization. Record actual results and environment in `docs/reports/S001-stage1-implementation.md`; link the approved results here when preparing a release. Do not copy math-md2pdf test results into this project.
+On 2026-12-02, S1-A01–S1-A20 all passed on Ubuntu 24.04.3 with Python 3.12.3 and Playwright Chromium 159.0.8154.6. The installed loopback CLI and a fresh offline Linux Python setup were also verified. Native Windows execution is `NOT RUN`. [Environment, commands, and evidence](docs/reports/S001-stage1-implementation.md)
+
+The operator reported manually verifying the viewer with an external repository of scientific and technical Markdown documents and approved Stage 1 on 2026-12-02. The accepted behavior retains numerical prefixes in physical subfolder names and omits them from the document tree and breadcrumb labels.

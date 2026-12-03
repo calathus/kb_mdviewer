@@ -3,7 +3,7 @@
 | ID | Specification stage | Objective | Status |
 |---|---|---|---|
 | S000 | Preparation | Starter documentation, setup scripts and fixtures | Prepared; human installation/review pending |
-| S001 | 1 | Project listing, recursive tree, dynamic HTML and math | Authorized on explicit execution request; not started |
+| S001 | 1 | Project listing, recursive tree, dynamic HTML and math | Implemented and verified on Linux. Human review pending. |
 | S002 | 2 | Enhanced reader | Future |
 | S003 | 3 | Authentication and deployment | Future |
 | S004 | 4 | Repository generation and terminal interface | Future |

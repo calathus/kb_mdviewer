@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Projects{% endblock %} · KnowledgeBarn MDViewer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='viewer.css') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="layout"><a href="{{ url_for('projects') }}">KnowledgeBarn MDViewer</a></div>
+  </header>
+  <main class="layout">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

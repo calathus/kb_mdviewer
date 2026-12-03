@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ filename }}{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='math-config.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='vendor/mathjax/tex-chtml.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="{{ url_for('projects') }}">Projects</a></li>
+      <li><a href="{{ url_for('project', project=project) }}">{{ project }}</a></li>
+      {% for folder in folders %}<li>{{ folder }}</li>{% endfor %}
+    </ol>
+  </nav>
+  <p class="filename">{{ filename }}</p>
+  <article class="document" id="markdown-document">
+    {{ body }}
+  </article>
+  <p class="back-link"><a href="{{ url_for('project', project=project) }}">Back to project documents</a></p>
+{% endblock %}

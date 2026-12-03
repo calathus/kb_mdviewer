@@ -2,7 +2,7 @@
 
 ## 1. Prerequisites
 
-Python 3.10+ with venv and pip, Git, and (later) a browser/test runner for the Stage 1 browser checks. No Pandoc/XeLaTeX or system web server is needed. Do not install OS packages automatically from the development scripts.
+Use Python 3.10+ with venv and pip, and Git. The browser tests require Playwright's Chromium headless shell and its platform libraries. The development scripts install only into `.venv`. On Windows, the symlink acceptance check needs permission to create symlinks as a normal user.
 
 Ubuntu/Debian/Kubuntu/WSL, if prerequisites are missing (human operator only):
 
@@ -44,42 +44,66 @@ python --version
 
 The scripts create/reuse `.venv`, validate Python and pip, and leave the calling shell unchanged. They do not need activation to run; they invoke the venv interpreter directly. No `.env` file is required or sourced. Repeat safely; an invalid venv fails clearly rather than being deleted. Do not copy a virtual environment between platforms.
 
-## 4. Dependency installation and testing (after S001 implements the package)
+## 4. Install dependencies and run tests
 
-The starter deliberately does not provide a fictitious dependency lock. The agent must create `requirements-dev.txt` with pinned versions for runtime, development, build and test tools, without direct network URLs or VCS dependencies, and align pyproject metadata. Locally bundle and license math assets. Browser provisioning is a separate explicit step to be documented by the agent after selecting the test runner. Do not silently download browsers or math assets on test invocation.
+`requirements-dev.txt` pins the runtime, build, and test dependencies. The application serves the checked-in MathJax distribution files and fonts. The `--install-browser` and `-InstallBrowser` options obtain the Chromium headless shell pinned by Playwright and its companion FFmpeg binary. The scripts put these under the project's `.venv` and leave the calling environment unchanged. Browser provisioning requires explicit download permission and never installs system libraries.
 
-After the manifest exists, install from local wheels (or already installed dependencies), then test:
+With approved downloads, install the environment and run every acceptance test.
 
 ```bash
-bash deploy/init-dev.sh --install --wheel-dir /path/to/wheels --test
+bash deploy/init-dev.sh --install --install-browser --allow-downloads --test
 ```
 
 ```powershell
-.\deploy\init-dev.ps1 -Install -WheelDir C:\path\to\wheels -Test
+.\deploy\init-dev.ps1 -Install -InstallBrowser -AllowDownloads -Test
 ```
 
-With explicit human approval to download Python dependencies:
+For offline Python setup, supply a local wheelhouse for the target interpreter and platform. Provision the matching browser separately before running the full suite. The Python installer uses `--no-index` in this mode and installs the viewer editable without build isolation or dependency resolution.
 
 ```bash
-bash deploy/init-dev.sh --install --allow-downloads --test
+bash deploy/init-dev.sh --install --wheel-dir /path/to/wheels
+.venv/bin/python -m pip check
+.venv/bin/python -m pytest -ra -v
 ```
 
 ```powershell
-.\deploy\init-dev.ps1 -Install -AllowDownloads -Test
+.\deploy\init-dev.ps1 -Install -WheelDir C:\path\to\wheels
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -ra -v
 ```
 
-The scripts use `pip install -r requirements-dev.txt`, then install the local package editable without build isolation or dependency resolution. Pin build tools in the manifest. Without the online option pip uses `--no-index`; a local wheel directory is optional. The scripts refuse `--test`/`-Test` before the manifest exists. A test failure is propagated. This is not a network sandbox; use OS controls if strict network isolation is required. The manifest is trusted project input. No pip upgrade, system install or production service changes.
+The browser tests start temporary servers on loopback and fail if Chromium is missing. They do not download anything. To use an already provisioned, matching Playwright browser cache, set `PLAYWRIGHT_BROWSERS_PATH` to its absolute path before running the tests. `tests/test_routes.py` can run independently for HTTP and filesystem checks. See [Verification](docs/VERIFICATION.md) for full acceptance criteria.
 
-## 5. Run the viewer (pending S001)
+## 5. Run the viewer
 
-S001 must replace this pending section with actual tested launch commands. Use `MDVIEWER_DOCUMENT_ROOT` pointing to the absolute path of `tests/fixtures/documents/`; recommended loopback host `127.0.0.1` and proposed port `8081`. Never serve the Git checkout as the document root. No authentication or public deployment in Stage 1.
+Launch from the project root with the synthetic document collection.
 
-Once implementation exists, document exact package entry point and `python -m pytest` plus browser provisioning/verification. Do not treat these pending instructions as evidence of a working service.
+```bash
+MDVIEWER_DOCUMENT_ROOT="$PWD/tests/fixtures/documents" .venv/bin/kb-mdviewer
+```
+
+```powershell
+$env:MDVIEWER_DOCUMENT_ROOT = (Resolve-Path 'tests/fixtures/documents').Path
+.\.venv\Scripts\kb-mdviewer.exe
+```
+
+Open [the local viewer](http://127.0.0.1:8081/). Run under a development account with read-only document access. Use an absolute path to a separate approved document directory when you are ready to browse local documents. The app also supports `python -m kb_mdviewer` through the same venv.
+
+| Environment variable | Default or requirement |
+|---|---|
+| `MDVIEWER_DOCUMENT_ROOT` | Required absolute directory path |
+| `MDVIEWER_HOST` | `127.0.0.1`. The CLI also accepts `::1`. |
+| `MDVIEWER_PORT` | `8081` |
+| `MDVIEWER_MAX_FILE_BYTES` | `2097152` bytes |
+| `MDVIEWER_MAX_TREE_ENTRIES` | `10000` scanned entries per request, including filtered entries |
+| `MDVIEWER_MAX_TREE_DEPTH` | `32` subdirectories below the project, configurable from 1 to 64 |
+| `MDVIEWER_URL_PREFIX` | Empty. Set `/mdviewer` for the loopback proxy example. |
+
+The optional [Nginx example](deploy/nginx.example.conf) listens on `127.0.0.1:8080` and preserves the mount prefix when forwarding to port `8081`. Set `MDVIEWER_URL_PREFIX=/mdviewer` on the viewer and use `/mdviewer/` for the home page. The mount works directly on the viewer's port as well. The application generates links and asset URLs from the WSGI mount and does not trust forwarded headers.
 
 ## 6. Troubleshooting
 
 - Missing venv/pip: install the OS prerequisites with human approval, then rerun initialization.
 - Invalid `.venv`: investigate interpreter paths, preserve any user files, and recreate only with operator approval.
-- Missing manifest or wheels: finish dependency definition or supply local wheels; obtain explicit approval before downloads.
-- Browser checks unavailable: record NOT RUN with reason; do not mark Stage 1 complete.
+- Missing wheels or browser: supply local artifacts or use the explicit download options after approval. If browser system libraries are missing, have the operator provide a compatible environment.
 - Port conflicts: choose an available loopback port. Do not change unrelated services.

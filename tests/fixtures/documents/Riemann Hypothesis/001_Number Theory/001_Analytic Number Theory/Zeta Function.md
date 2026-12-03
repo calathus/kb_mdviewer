@@ -12,6 +12,12 @@ $$
 
 The **Euler product** links the primes to the series.
 
+- The original definition is a *Dirichlet series*.
+- The sample code uses the name `zeta(s)`.
+
+1. Start with the series.
+2. Compare it with the product.
+
 | Term | Meaning |
 |---|---|
 | $s$ | Complex variable |

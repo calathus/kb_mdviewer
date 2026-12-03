@@ -1,6 +1,6 @@
 # S001 — Basic MDViewer
 
-Status: ready for explicit execution request; not started. Scope authority: root AGENTS.md. Specification: `docs/specifications/MDViewer_Specification_v0.4.md` in full.
+Implemented and verified on Linux after explicit authorization. Human review is pending. Root `AGENTS.md` governs scope. See [specification v0.4](../specifications/MDViewer_Specification_v0.4.md) and the [S001 implementation report](../reports/S001-stage1-implementation.md).
 
 Goal: working P1 project list → P2 recursive document tree → P3 rendered Markdown with browser math, using actual configured repository and dynamic templates.
 
